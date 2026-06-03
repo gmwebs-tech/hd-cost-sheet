@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maple Leaf HD Putty - Cost Calculator Dashboard</title>
+    <!-- html2canvas library for canvas rendering and exporting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        /* Embed Custom Urdu Font using jsDelivr CDN for proper CORS headers */
+        @font-face {
+            font-family: 'Jameel Noori Nastaleeq';
+            src: url('https://cdn.jsdelivr.net/gh/homeglowfsd/My-font@main/Jameel%20Noori%20Nastaleeq%20Regular.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        /* Base Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Tahoma', sans-serif;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Main Workspace Wrapper */
+        .app-container {
+            display: flex;
+            flex-direction: row;
+            gap: 25px;
+            max-width: 1250px;
+            width: 100%;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Dashboard Panel Style (Input Form) */
+        .dashboard-panel {
+            flex: 1;
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border-top: 5px solid #0050C3;
+            max-height: 1123px;
+            overflow-y: auto;
+        }
+
+        .dashboard-panel h2 {
+            font-size: 22px;
+            color: #073575;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+            line-height: 1.8;
+        }
+
+        .form-section {
+            margin-bottom: 15px;
+            background-color: #f7fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #edf2f7;
+        }
+
+        .form-section h3 {
+            font-size: 16px;
+            color: #0050C3;
+            margin-bottom: 10px;
+            line-height: 1.8;
+            border-bottom: 1px dashed #cbd5e0;
+            padding-bottom: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .form-group input {
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        /* Set Urdu styling on textual fields */
+        .form-group input.urdu-input {
+            font-family: 'Jameel Noori Nastaleeq', 'Tahoma', sans-serif;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            border-color: #0050C3;
+            box-shadow: 0 0 0 3px rgba(0, 80, 195, 0.1);
+        }
+
+        /* Action Buttons Area */
+        .btn-panel {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            font-family: sans-serif;
+            transition: background-color 0.2s;
+            text-align: center;
+        }
+
+        .btn-png {
+            background-color: #0050C3;
+            color: white;
+        }
+
+        .btn-png:hover {
+            background-color: #073575;
+        }
+
+        .btn-jpg {
+            background-color: #2b8a3e;
+            color: white;
+        }
+
+        .btn-jpg:hover {
+            background-color: #1e7e34;
+        }
+
+        /* Preview Panel Wrapper (Scale boundary) */
+        .preview-panel {
+            flex: 1.5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* A4 Page Container (794px x 1123px - strictly bounded) */
+        #a4-page {
+            width: 794px;
+            height: 1123px;
+            background: #ffffff;
+            position: relative;
+            padding: 30px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Decorative Header Styling */
+        .header {
+            border-bottom: 4px solid #D4AF37;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .header-logo-area {
+            text-align: right;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            letter-spacing: 2px;
+            color: #777;
+            font-family: sans-serif;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .main-title {
+            font-size: 32px;
+            color: #073575;
+            line-height: 1.6;
+            font-weight: bold;
+        }
+
+        .project-tag {
+            background-color: #0050C3;
+            color: #ffffff;
+            padding: 4px 15px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* Prominent & Bold Customer Metadata Box */
+        .customer-info-bar {
+            background-color: #f7fafc;
+            border: 2px solid #073575; 
+            border-right: 8px solid #D4AF37; 
+            border-radius: 8px;
+            padding: 10px 25px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-around; 
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(7, 53, 117, 0.06);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px; 
+            line-height: 1.8;
+        }
+
+        .info-label {
+            color: #073575;
+            font-weight: 900;
+        }
+
+        .info-value {
+            color: #1a202c;
+            font-weight: 900;
+            background-color: #ffffff; 
+            padding: 2px 14px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e0;
+        }
+
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 1.8fr;
+            gap: 15px; 
+            align-items: stretch; /* Forces both columns to be exactly the same height */
+            flex-grow: 1;
+        }
+
+        /* Right Column (Tables and Analysis) */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: 100%;
+        }
+
+        /* Tables & Comparison Cards */
+        .section-card {
+            background: #fdfdfd;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .section-heading {
+            font-size: 18px;
+            color: #0050C3;
+            margin-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 3px;
+            line-height: 1.8;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        .compare-table th {
+            background-color: #073575;
+            color: white;
+            padding: 6px 10px; 
+            font-size: 14px;
+            line-height: 1.8;
+            border: 1px solid #073575;
+        }
+
+        .compare-table td {
+            padding: 6px 10px; 
+            border: 1px solid #e2e8f0;
+            font-size: 13.5px;
+            line-height: 1.8;
+        }
+
+        .row-highlight {
+            background-color: #f0f7ff;
+            font-weight: bold;
+        }
+
+        .text-danger {
+            color: #d9534f;
+            font-weight: bold;
+        }
+
+        .text-success {
+            color: #2b8a3e;
+            font-weight: bold;
+        }
+
+        /* Dynamic Savings Banner */
+        .savings-banner {
+            background: linear-gradient(135deg, #0050C3 0%, #073575 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            border-right: 6px solid #D4AF37;
+            flex-grow: 1; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center;
+        }
+
+        .savings-banner h3 {
+            font-size: 22px;
+            line-height: 1.8;
+            color: #ffeb3b;
+            margin-bottom: 5px;
+        }
+
+        .savings-banner p {
+            font-size: 14px;
+            line-height: 1.8;
+            max-width: 90%;
+        }
+
+        /* Left Column (Product Display & Highlights) */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; /* Align contents to top */
+            background: linear-gradient(180deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+            gap: 8px; 
+        }
+
+        /* Big Bag Image Container */
+        .product-image-container {
+            width: 100%;
+            max-width: 155px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .product-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* HD Brands Lineup Container (CORS Bypassed via Proxy) */
+        .brands-image-container {
+            width: 100%;
+            max-width: 100%;     
+            height: 130px;       
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 12px;    
+            margin-bottom: 15px; 
+            overflow: hidden;    
+        }
+
+        .brands-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform: scale(1.15); 
+        }
+
+        /* Feature List auto-push to bottom details */
+        .features-list {
+            width: 100%;
+            margin-top: auto; 
+            text-align: right;
+        }
+
+        .feature-item {
+            background: #ffffff;
+            margin-bottom: 8px; 
+            padding: 8px 14px;  
+            border-radius: 6px;
+            border-right: 4px solid #D4AF37;
+            font-size: 14.5px;  
+            line-height: 1.7;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        /* Footer styling */
+        .footer {
+            border-top: 2px solid #e2e8f0;
+            padding-top: 10px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-note {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .footer-badge {
+            background-color: #D4AF37;
+            color: #073575;
+            padding: 4px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* Responsive CSS Rules for Mobile Screens */
+        @media (max-width: 1200px) {
+            .app-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .dashboard-panel {
+                max-width: 794px;
+                max-height: none;
+            }
+
+            .preview-panel {
+                width: 100%;
+                overflow-x: auto; 
+                padding-bottom: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Interactive Dashboard Panel (Inputs) -->
+        <div class="dashboard-panel">
+            <h2>لاگت موازنہ پینل</h2>
+            
+            <!-- Customer Metadata -->
+            <div class="form-section">
+                <h3>بنیادی معلومات</h3>
+                <div class="form-group">
+                    <label>کسٹمر کا نام</label>
+                    <input type="text" id="input-name" class="urdu-input" value="حیدر علی">
+                </div>
+                <div class="form-group">
+                    <label>ایڈریس</label>
+                    <input type="text" id="input-address" class="urdu-input" value="وکلاء کالونی 555 A">
+                </div>
+                <div class="form-group">
+                    <label>پروجیکٹ سائز</label>
+                    <input type="text" id="input-size" class="urdu-input" value="20 مرلہ">
+                </div>
+            </div>
+
+            <!-- Conventional Method Inputs -->
+            <div class="form-section">
+                <h3>طریقہ نمبر 1: روایتی طریقہ (پرائمر + پٹی)</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>پرائمر بالٹی تعداد</label>
+                        <input type="number" id="input-prim-qty" value="17">
+                    </div>
+                    <div class="form-group">
+                        <label>قیمت فی بالٹی</label>
+                        <input type="number" id="input-prim-price" value="5500">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>عام وال پٹی بالٹی تعداد</label>
+                        <input type="number" id="input-putt-qty" value="38">
+                    </div>
+                    <div class="form-group">
+                        <label>قیمت فی بالٹی</label>
+                        <input type="number" id="input-putt-price" value="3500">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>پرائمر لگانے کی مزدوری (فی بالٹی)</label>
+                    <input type="number" id="input-labour" value="800">
+                </div>
+            </div>
+
+            <!-- HD Putty Inputs -->
+            <div class="form-section">
+                <h3>طریقہ نمبر 2: میپل لیف ایچ ڈی پٹی</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ایچ ڈی پٹی بیگ تعداد</label>
+                        <input type="number" id="input-hd-qty" value="27">
+                    </div>
+                    <div class="form-group">
+                        <label>قیمت فی بیگ</label>
+                        <input type="number" id="input-hd-price" value="3800">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Downloader Controls -->
+            <div class="btn-panel">
+                <button class="btn btn-png" id="btn-download-png">PNG امیج ڈاؤن لوڈ کریں</button>
+                <button class="btn btn-jpg" id="btn-download-jpg">JPG امیج ڈاؤن لوڈ کریں</button>
+            </div>
+        </div>
+
+        <!-- Dynamic Preview Area (A4 Sheet Document) -->
+        <div class="preview-panel">
+            <div id="a4-page">
+                
+                <!-- Header Section -->
+                <div class="header">
+                    <div class="header-logo-area">
+                        <div class="brand-title">MAPLE LEAF</div>
+                        <div class="main-title">قیمت اور لاگت کا تفصیلی موازنہ</div>
+                    </div>
+                    <div>
+                        <span class="project-tag" id="display-project-size">پروجیکٹ سائز: 20 مرلہ گھر</span>
+                    </div>
+                </div>
+
+                <!-- Customer Info Metadata Bar -->
+                <div class="customer-info-bar">
+                    <div class="info-item">
+                        <span class="info-label">کسٹمر:</span>
+                        <span class="info-value" id="display-name">حیدر علی</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">ایڈریس:</span>
+                        <span class="info-value" id="display-address">وکلاء کالونی 555 A</span>
+                    </div>
+                </div>
+
+                <!-- Main Grid Area -->
+                <div class="content-grid">
+                    
+                    <!-- Right Column -->
+                    <div class="right-column">
+                        
+                        <!-- Conventional Method Card -->
+                        <div class="section-card">
+                            <h2 class="section-heading">طریقہ نمبر 1: روایتی طریقہ (پرائمر + عام وال پٹی)</h2>
+                            <table class="compare-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 45%;">تفصیل مٹیریل</th>
+                                        <th style="width: 25%;">تعداد / مقدار</th>
+                                        <th style="width: 30%;">کل لاگت (روپے)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="t1-body">
+                                    <tr>
+                                        <td id="t1-prim-desc">روایتی پرائمر بالٹی (فی بالٹی 5,500 روپے)</td>
+                                        <td id="t1-prim-qty">17 بالٹیاں</td>
+                                        <td class="text-danger" id="t1-prim-total">93,500 /-</td>
+                                    </tr>
+                                    <tr>
+                                        <td id="t1-putt-desc">عام برانڈ وال پٹی بالٹی (فی بالٹی 3,500 روپے)</td>
+                                        <td id="t1-putt-qty">38 بالٹیاں</td>
+                                        <td class="text-danger" id="t1-putt-total">133,000 /-</td>
+                                    </tr>
+                                    <tr>
+                                        <td id="t1-lab-desc">پرائمر لگانے کی مزدوری (فی بالٹی 800 روپے)</td>
+                                        <td id="t1-lab-qty">17 بالٹیاں</td>
+                                        <td class="text-danger" id="t1-lab-total">13,600 /-</td>
+                                    </tr>
+                                    <tr class="row-highlight">
+                                        <td>کل مٹیریل و مزدوری لاگت (روایتی طریقہ)</td>
+                                        <td>-</td>
+                                        <td class="text-danger" id="t1-grand-total">240,100 /-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- HD Putty Premium Method Card -->
+                        <div class="section-card">
+                            <h2 class="section-heading">طریقہ نمبر 2: میپل لیف ایچ ڈی پٹی (براہِ راست کوٹ)</h2>
+                            <table class="compare-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 45%;">تفصیل مٹیریل</th>
+                                        <th style="width: 25%;">تعداد / مقدار</th>
+                                        <th style="width: 30%;">کل لاگت (روپے)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="t2-body">
+                                    <tr>
+                                        <td id="t2-hd-desc">ایچ ڈی پٹی بیگ 20 کلوگرام (فی بیگ 3,800 روپے)</td>
+                                        <td id="t2-hd-qty">27 بیگز</td>
+                                        <td class="text-success" id="t2-hd-total">102,600 /-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>بیس پرائمر مٹیریل اور مزدوری کی بچت</td>
+                                        <td>صفر (0)</td>
+                                        <td class="text-success">0 /-</td>
+                                    </tr>
+                                    <tr class="row-highlight">
+                                        <td>کل لاگت (ایچ ڈی پٹی فارمولا)</td>
+                                        <td>-</td>
+                                        <td class="text-success" id="t2-grand-total">102,600 /-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Savings Banner -->
+                        <div class="savings-banner">
+                            <h3 id="savings-title">کل نقد بچت: 137,500 روپے!</h3>
+                            <p>کم خرچ میں مضبوط ترین بیس! میپل لیف ایچ ڈی پٹی لگانے سے پہلے پرائمر لگانے کی بالکل ضرورت نہیں ہوتی، جس کی وجہ سے مٹیریل اور مزدوری دونوں کی بڑی بچت ہوتی ہے اور دیوار پینٹ کے لیے مکمل تیار ہو جاتی ہے۔</p>
+                        </div>
+
+                    </div>
+
+                    <!-- Left Column -->
+                    <div class="left-column">
+                        
+                        <!-- HD Putty Bag Image (Bypassed CORS with weserv proxy to ensure html2canvas downloads) -->
+                        <div class="product-image-container">
+                            <img src="https://wsrv.nl/?url=https://drive.google.com/uc?id=1UtOE1mI81QuCp2rnY54UaCD1DCR0XSnT" alt="Maple Leaf HD Putty Bag" class="product-image" onerror="this.onerror=null; this.src='https://via.placeholder.com/155x200?text=hdbag+failed';">
+                        </div>
+
+                        <!-- Brands Lineup Image Container (Bypassed CORS with weserv proxy) -->
+                        <div class="brands-image-container">
+                            <img src="https://wsrv.nl/?url=https://drive.google.com/uc?id=1ZUDhPvayrFk1gevEWcnE7Hw4E3TL_Ps5" alt="HD Brands Lineup" class="brands-image" onerror="this.onerror=null; this.src='https://via.placeholder.com/230x100?text=hdbrands+failed';">
+                        </div>
+
+                        <!-- Features & Key Selling Points -->
+                        <div class="features-list">
+                            <div class="feature-item">
+                                <strong>شاندار کوریج:</strong> ایک 20 کلو کا بیگ ڈبل کوٹ میں 480 مربع فٹ رقبہ شاندار طریقے سے کور کرتا ہے۔
+                            </div>
+                            <div class="feature-item">
+                                <strong>بیس کی مضبوطی:</strong> سیمنٹ پر مبنی ہونے کی وجہ سے یہ عام چاک پٹی کے مقابلے میں لوہے کی طرح مضبوط بیس بناتی ہے۔
+                            </div>
+                            <div class="feature-item">
+                                <strong>7 گنا زیادہ گرفت (7x Adhesion):</strong> اس فارمولے کی گرفت روایتی پٹیوں سے سات گنا زیادہ پائیدار ہے۔
+                            </div>
+                            <div class="feature-item">
+                                <strong>اینٹی فلیکنگ اور واٹر ریزسٹنٹ:</strong> نمی اور سیم سے دیوار کو محفوظ رکھتی ہے اور پینٹ اکھڑنے سے بچاتی ہے۔
+                            </div>
+                            <div class="feature-item">
+                                <strong>پیسے اور وقت کی بچت:</strong> دوسرے برانڈز کا بے جا خرچہ بچائیں اور طویل مدتی پائیداری حاصل کریں۔
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Document Footer -->
+                <div class="footer">
+                    <div class="footer-note">
+                        * یہ موازنہ مارکیٹ کے عام ریٹس اور مٹیریل کی اوسط کوریج کی بنیاد پر تیار کیا گیا ہے۔
+                    </div>
+                    <div class="footer-badge">
+                        پائیدار معیار • کم بجٹ
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Live Calculator Logic safely wrapped in DOMContentLoaded -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Number formatter helper function
+            function formatNum(value) {
+                return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
+
+            // Safe DOM Element setting
+            function safeSetText(id, text) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.textContent = text;
+                }
+            }
+
+            // Main calculations and sheet sync logic
+            function calculateAndSync() {
+                try {
+                    // Fetch dashboard values safely
+                    const name = document.getElementById('input-name').value || 'حیدر علی';
+                    const address = document.getElementById('input-address').value || 'وکلاء کالونی 555 A';
+                    const size = document.getElementById('input-size').value || '20 مرلہ';
+
+                    const primQty = parseInt(document.getElementById('input-prim-qty').value) || 0;
+                    const primPrice = parseInt(document.getElementById('input-prim-price').value) || 0;
+                    const puttQty = parseInt(document.getElementById('input-putt-qty').value) || 0;
+                    const puttPrice = parseInt(document.getElementById('input-putt-price').value) || 0;
+                    const labourRate = parseInt(document.getElementById('input-labour').value) || 0;
+
+                    const hdQty = parseInt(document.getElementById('input-hd-qty').value) || 0;
+                    const hdPrice = parseInt(document.getElementById('input-hd-price').value) || 0;
+
+                    // Conventional Method calculations
+                    const totalPrimCost = primQty * primPrice;
+                    const totalPuttCost = puttQty * puttPrice;
+                    const totalLabourCost = primQty * labourRate;
+                    const conventionalGrandTotal = totalPrimCost + totalPuttCost + totalLabourCost;
+
+                    // HD Putty Method calculations
+                    const hdGrandTotal = hdQty * hdPrice;
+
+                    // Savings calculation
+                    const netSavings = conventionalGrandTotal - hdGrandTotal;
+
+                    // Live Update Elements on A4 PDF Sheet Preview
+                    safeSetText('display-name', name);
+                    safeSetText('display-address', address);
+                    safeSetText('display-project-size', `پروجیکٹ سائز: ${size} گھر`);
+
+                    // Table 1 updates (Conventional)
+                    safeSetText('t1-prim-desc', `روایتی پرائمر بالٹی (فی بالٹی ${formatNum(primPrice)} روپے)`);
+                    safeSetText('t1-prim-qty', `${primQty} بالٹیاں`);
+                    safeSetText('t1-prim-total', `${formatNum(totalPrimCost)} /-`);
+
+                    safeSetText('t1-putt-desc', `عام برانڈ وال پٹی بالٹی (فی بالٹی ${formatNum(puttPrice)} روپے)`);
+                    safeSetText('t1-putt-qty', `${puttQty} بالٹیاں`);
+                    safeSetText('t1-putt-total', `${formatNum(totalPuttCost)} /-`);
+
+                    safeSetText('t1-lab-desc', `پرائمر لگانے کی مزدوری (فی بالٹی ${formatNum(labourRate)} روپے)`);
+                    safeSetText('t1-lab-qty', `${primQty} بالٹیاں`);
+                    safeSetText('t1-lab-total', `${formatNum(totalLabourCost)} /-`);
+
+                    safeSetText('t1-grand-total', `${formatNum(conventionalGrandTotal)} /-`);
+
+                    // Table 2 updates (HD Putty)
+                    safeSetText('t2-hd-desc', `ایچ ڈی پٹی بیگ 20 کلوگرام (فی بیگ ${formatNum(hdPrice)} روپے)`);
+                    safeSetText('t2-hd-qty', `${hdQty} بیگز`);
+                    safeSetText('t2-hd-total', `${formatNum(hdGrandTotal)} /-`);
+
+                    safeSetText('t2-grand-total', `${formatNum(hdGrandTotal)} /-`);
+
+                    // Savings Banner Update
+                    safeSetText('savings-title', `کل نقد بچت: ${formatNum(netSavings)} روپے!`);
+                } catch (err) {
+                    console.error("Error during calculation:", err);
+                }
+            }
+
+            // Attach event listeners to all dashboard inputs
+            const inputs = document.querySelectorAll('.dashboard-panel input');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateAndSync);
+            });
+
+            // Initialize calculations immediately after load
+            calculateAndSync();
+
+            // High Quality PNG & JPG Downloader using html2canvas
+            function downloadAsImage(format) {
+                const pageElement = document.getElementById('a4-page');
+                const btnPng = document.getElementById('btn-download-png');
+                const btnJpg = document.getElementById('btn-download-jpg');
+
+                // Visual feedback during render
+                const origPngText = btnPng.textContent;
+                const origJpgText = btnJpg.textContent;
+                btnPng.textContent = "لوڈنگ...";
+                btnJpg.textContent = "لوڈنگ...";
+
+                // Advanced options to prevent pixelation and load images safely (CORS Proxy bypass used)
+                const options = {
+                    scale: 3,             // High density rendering for pixel-perfect results
+                    useCORS: true,        // Allows html2canvas to fetch external images via the active proxy
+                    allowTaint: false,
+                    backgroundColor: "#ffffff",
+                    logging: false,
+                    imageTimeout: 20000   
+                };
+
+                html2canvas(pageElement, options).then(canvas => {
+                    try {
+                        const link = document.createElement('a');
+                        const customerName = document.getElementById('input-name').value || 'Customer';
+                        const cleanName = customerName.trim().replace(/\s+/g, '_');
+                        
+                        if (format === 'png') {
+                            link.download = `HD_Putty_Cost_Comparison_${cleanName}.png`;
+                            link.href = canvas.toDataURL('image/png');
+                        } else if (format === 'jpg') {
+                            link.download = `HD_Putty_Cost_Comparison_${cleanName}.jpg`;
+                            link.href = canvas.toDataURL('image/jpeg', 0.95);
+                        }
+
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    } catch (error) {
+                        console.error("Canvas export failed:", error);
+                        alert("امیج ڈاؤن لوڈنگ بلاک ہوئی ہے۔ براہ کرم یقینی بنائیں کہ آپ انٹرنیٹ سے منسلک ہیں اور فائل کو لائیو سرور (Live Server) پر چلا رہے ہیں۔");
+                    } finally {
+                        btnPng.textContent = origPngText;
+                        btnJpg.textContent = origJpgText;
+                    }
+                }).catch(err => {
+                    console.error("html2canvas initialization failed:", err);
+                    alert("ڈاؤن لوڈ فائل تیار کرنے میں خرابی پیش آئی ہے۔");
+                    btnPng.textContent = origPngText;
+                    btnJpg.textContent = origJpgText;
+                });
+            }
+
+            // Bind triggers to buttons safely
+            document.getElementById('btn-download-png').addEventListener('click', () => downloadAsImage('png'));
+            document.getElementById('btn-download-jpg').addEventListener('click', () => downloadAsImage('jpg'));
+        });
+    </script>
+</body>
+</html>
